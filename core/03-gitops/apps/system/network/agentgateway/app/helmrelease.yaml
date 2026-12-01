@@ -18,7 +18,7 @@ spec:
   chart:
     spec:
       chart: agentgateway-crds
-      version: "1.7.0"
+      version: "v1.8.0"
       sourceRef:
         kind: HelmRepository
         name: agentgateway
@@ -38,7 +38,7 @@ spec:
   chart:
     spec:
       chart: agentgateway
-      version: "1.7.0"
+      version: "v1.8.0"
       sourceRef:
         kind: HelmRepository
         name: agentgateway
