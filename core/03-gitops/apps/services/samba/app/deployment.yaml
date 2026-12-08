@@ -21,7 +21,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       containers:
         - name: samba
-          image: ghcr.io/servercontainers/samba:a3.24.2-s4.23.8-r0
+          image: ghcr.io/servercontainers/samba:a3.25.0-s4.23.10-r0
           # Bypasses the image's entrypoint, which builds smb.conf from
           # environment variables; the configuration is mounted instead.
           # Media files belong to UID 1000, shared by every media application.
