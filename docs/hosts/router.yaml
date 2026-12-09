@@ -18,8 +18,8 @@ identity:
   ip: 192.168.8.1
   ssh: root@192.168.8.1            # key added through LuCI after the reflash;
                                    # the host key changed with it
-  firmware: GL.iNet 4.11.0
-  os: OpenWrt 21.02-SNAPSHOT r15812+1095-46b6ee7ffc
+  firmware: GL.iNet 4.11.3
+  os: OpenWrt 21.02-SNAPSHOT r15812+1103-46b6ee7ffc
   kernel: 5.4.238
   arch: aarch64, mediatek/mt7986
 

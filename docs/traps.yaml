@@ -1122,6 +1122,28 @@ traps:
       see decisions/0028.
     diagnosed: 2026-09-29, rebuilding after the 2026-09-28 reflash
 
+  - id: router-upgrade-drops-what-we-installed
+    applies_to: [router, glinet, dns, bind, gatus, node-exporter]
+    symptom: >-
+      After a GL.iNet firmware upgrade every .home name times out while
+      public names resolve; Gatus and the router's metrics are gone too.
+    cause: >-
+      An upgrade keeps the paths in /etc/sysupgrade.conf but not installed
+      packages or the /etc/rc.d links that enable services. BIND's binary and
+      init script vanish while /etc/bind and the zone survive; Gatus's files
+      in /opt survive but it is no longer enabled, so it does not start; the
+      exporter package is gone. AdGuard keeps its upstream to 127.0.0.1:5300,
+      which now answers nothing.
+    tell: >-
+      `dig x.home @192.168.8.1 -p 5300` times out; there is no
+      /usr/sbin/named; /etc/glversion is newer than hosts/router.yaml says.
+    fix: >-
+      Run router/bind/install.sh, router/gatus/install.sh and
+      router/node-exporter/install.sh after every firmware upgrade. Do not
+      put a *.home rewrite back in AdGuard: it would send the lab's names to
+      core (decisions/0039).
+    diagnosed: 2026-12-08, after the upgrade from 4.11.0 to 4.11.3
+
   - id: talos-shutdown-leaves-failed-pods
     applies_to: [talos, kubernetes, beelink]
     symptom: >-
