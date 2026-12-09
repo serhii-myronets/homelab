@@ -83,7 +83,8 @@ on_router "
 		grep -qxF \"\$p\" /etc/sysupgrade.conf || echo \"\$p\" >> /etc/sysupgrade.conf
 	done
 	/etc/init.d/gatus enable
-	if ! pgrep -f /opt/gatus/gatus >/dev/null; then /etc/init.d/gatus start
+	# Ask procd, not pgrep -f: this very shell's command line holds the path.
+	if ! /etc/init.d/gatus running; then /etc/init.d/gatus start
 	elif [ $restart = yes ]; then /etc/init.d/gatus restart; fi
 "
 echo "Gatus $VERSION on the router: http://192.168.8.1:8090"
