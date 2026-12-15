@@ -120,7 +120,7 @@ spec:
             - {name: data, mountPath: /config, subPath: sonarr}
             - {name: hdd-a, mountPath: /data}
         - name: radarr
-          image: ghcr.io/linuxserver/radarr:6.4.4.10685-ls326
+          image: ghcr.io/linuxserver/radarr:7.0.3.10918-ls331
           env:
             - {name: TZ, value: America/Los_Angeles}
             - {name: PUID, value: "1000"}
