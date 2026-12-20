@@ -7,8 +7,8 @@
 # described; git remembers them if that stack is ever started again.
 
 meta:
-  updated: 2026-11-09
-  tags: [traps, gotchas, debugging, kubernetes, talos, cilium, openebs, volsync, networking, media, flux, immich, router, dns, external-dns, argocd, opentelemetry, victoriametrics, lvm, scheduling, renovate, webull, mcp, ibkr, oauth]
+  updated: 2026-12-19
+  tags: [traps, gotchas, debugging, kubernetes, talos, cilium, openebs, volsync, networking, media, flux, immich, router, dns, external-dns, argocd, opentelemetry, victoriametrics, lvm, scheduling, renovate, webull, mcp, ibkr, oauth, intel-gpu]
 
 traps:
   - id: cilium-bridge-needs-explicit-device
@@ -1772,6 +1772,26 @@ traps:
       Raising the limit recreates the pod, and for prod that means `auth`
       and the phone again (webull-mcp-approval-on-the-phone-is-not-enough).
     diagnosed: 2026-11-08, after a series of test sessions
+
+  - id: intel-gpu-plugin-0-37-3-marks-the-igpu-unhealthy
+    applies_to: [intel-gpu, jellyfin, immich, renovate, scheduling]
+    symptom: >-
+      A restarted Jellyfin never starts: dozens of its pods pile up in
+      UnexpectedAdmissionError, "Allocate failed due to no healthy devices
+      present; cannot allocate unhealthy devices gpu.intel.com/i915". Pods
+      that already held the GPU, Immich's, keep running.
+    cause: >-
+      intel-gpu-plugin v0.37.3, from a Renovate group update, advertises the
+      iGPU's three shares as unhealthy; v0.37.1 on the same node reports them
+      healthy. The plugin logs nothing about it, so why is not known.
+    tell: >-
+      controlplane's status.capacity has gpu.intel.com/i915 3 and
+      allocatable 0.
+    fix: >-
+      Back to v0.37.1 in apps/system/platform/intel-gpu.yaml; allocatable
+      returned to 3 at once. renovate.json5 skips v0.37.3 - check the next
+      release's allocatable before trusting it.
+    diagnosed: 2026-12-19, when the Jellyfin rollout met the plugin's update
 
   - id: ibkr-mcp-registration-grants-every-scope
     applies_to: [ibkr, mcp, oauth]

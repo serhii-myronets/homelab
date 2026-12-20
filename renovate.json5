@@ -136,6 +136,13 @@
       allowedVersions: "<2",
     },
     {
+      // Under v0.37.3 the plugin reports controlplane's iGPU unhealthy and no
+      // pod asking for it is admitted (traps.yaml,
+      // intel-gpu-plugin-0-37-3-marks-the-igpu-unhealthy).
+      matchPackageNames: ["/intel-device-plugins-for-kubernetes/"],
+      allowedVersions: "!/^v0\\.37\\.3$/",
+    },
+    {
       // A Postgres major cannot read the previous one's data directory: it
       // takes a dump and a restore, not a new tag.
       matchPackageNames: ["docker.io/library/postgres"],

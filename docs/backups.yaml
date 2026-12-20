@@ -35,10 +35,10 @@ volsync_to_r2:
     for a backup that missed its run, and dash.home shows the count. VolSync
     keeps reporting an archived service until its controller restarts.
   size: >-
-    jellyfin is the largest, 2.6 GiB a snapshot on 2026-12-19, and 2.5 GiB of
-    it is /config/metadata - posters, backdrops and actors' photographs that
-    Jellyfin downloads again. Its own state, jellyfin.db and the subtitles, is
-    some 200 MiB.
+    jellyfin's metadata - posters, backdrops and actors' photographs, 2.5 GiB
+    of a 2.6 GiB snapshot - lives on its cache claim since 2026-12-19 and is
+    not backed up: after a restore Jellyfin downloads it again on its next
+    scan. Its own state, jellyfin.db and the subtitles, is some 200 MiB.
   leftover: >-
     volsync/actual and volsync/uptime-kuma, from archived services; nothing
     writes or prunes them, and each restores its service if it returns
