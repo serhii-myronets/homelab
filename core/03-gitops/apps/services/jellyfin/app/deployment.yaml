@@ -23,7 +23,7 @@ spec:
           resources:
             requests: {cpu: 10m, memory: 32Mi}
             limits: {memory: 64Mi}
-          command: [sh, -c, "chown 1000:1000 /config /cache"]
+          command: [sh, -c, "mkdir -p /cache/metadata && chown 1000:1000 /config /cache /cache/metadata"]
           volumeMounts:
             - {name: data, mountPath: /config}
             - {name: cache, mountPath: /cache}
@@ -56,6 +56,13 @@ spec:
           volumeMounts:
             - {name: data, mountPath: /config}
             - {name: cache, mountPath: /cache}
+            # Posters, backdrops and actors' photographs: 2.5 GiB of the 2.6
+            # VolSync sent to R2 nightly, all of it downloaded again by a scan.
+            # Jellyfin keeps some of these paths in its database as
+            # /config/metadata/..., so the directory stays where it was and
+            # the cache claim is mounted over it rather than the metadata path
+            # changed.
+            - {name: cache, mountPath: /config/metadata, subPath: metadata}
             # The library Radarr and Sonarr build, as hard links to the files
             # qBittorrent is still seeding: the same data under a second,
             # ordered name. Jellyfin reads it and nothing else - the seeding

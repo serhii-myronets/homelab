@@ -9,7 +9,7 @@ resources:
   - httproute.yaml
 components:
   - ../../../../components/backed-up-volume
-# The data claim from the VolSync component: backed up hourly to R2 and, on an
+# The data claim from the VolSync component: backed up nightly to R2 and, on an
 # empty cluster, restored from it.
 configMapGenerator:
   - name: backed-up-volume
