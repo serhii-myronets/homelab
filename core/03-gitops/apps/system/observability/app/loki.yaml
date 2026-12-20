@@ -54,14 +54,13 @@ spec:
         - {name: GOMEMLIMIT, value: 900MiB}
 
     # The chart's defaults are for a cluster: memcached for chunks and
-    # results, an nginx gateway, a canary writing test lines, MinIO, and the
-    # other deployment modes' components. None of it earns its memory here.
+    # results, an nginx gateway, a canary writing test lines, and the other
+    # deployment modes' components. None of it earns its memory here.
     chunksCache: {enabled: false}
     resultsCache: {enabled: false}
     gateway: {enabled: false}
     lokiCanary: {enabled: false}
     test: {enabled: false}
-    minio: {enabled: false}
     ruler: {enabled: false}
     sidecar:
       rules: {enabled: false}
@@ -75,9 +74,6 @@ spec:
         # vmagent's interval; the chart's 15s suits its own recording rules,
         # which are not installed.
         interval: 30s
-    # The chart's monitor stamps every series with this as `cluster`,
-    # the release name by default; the dashboards select by cluster.
-    clusterLabelOverride: core
 ---
 # For Grafana's datasource sidecar, which provisions every ConfigMap so
 # labelled in this namespace.
