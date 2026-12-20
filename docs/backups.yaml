@@ -6,7 +6,7 @@
 # Verified 2026-09-30, including a full restore.
 
 meta:
-  updated: 2026-10-02
+  updated: 2026-12-19
   tags: [backup, restic, volsync, r2, etcd, disaster-recovery]
 
 volsync_to_r2:
@@ -61,7 +61,10 @@ lab_cnpg_to_r2:
     backup at 04:30 into homelab-backups/lab/cnpg/appraisal-db; 30 days kept,
     restorable to any moment of them. The lab reads the key pair from its own
     Infisical project, /system/backups (a copy of core's). The lab repository's
-    decisions/0014. geo-db is not backed up: its maps are copied again.
+    decisions/0014. geo-db goes to the same prefix: a weekly base backup on
+    Sundays at 05:00 and 14 days kept (its decisions/0015). Barman's base
+    backups are full copies, not increments, so every one kept costs the
+    whole compressed database - nearly all of lab/cnpg.
   verified: >-
     2026-11-18: the first base backup completed and the WAL archive was working;
     restored into a temporary cluster (recovery from the object store), whose
