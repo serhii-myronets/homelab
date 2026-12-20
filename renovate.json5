@@ -128,6 +128,14 @@
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-(?<prerelease>(?:alpha|beta|rc)\\.\\d+)|-hotfix\\.(?<build>\\d+))?$",
     },
     {
+      // The registry still holds v2.2.x from February 2026, when these charts
+      // were kgateway's; the agentgateway project restarted at 1.x. A "v2"
+      // here is a downgrade, proposed as a major.
+      matchManagers: ["flux"],
+      matchDepNames: ["agentgateway", "agentgateway-crds"],
+      allowedVersions: "<2",
+    },
+    {
       // A Postgres major cannot read the previous one's data directory: it
       // takes a dump and a restore, not a new tag.
       matchPackageNames: ["docker.io/library/postgres"],
