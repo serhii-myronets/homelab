@@ -1812,3 +1812,28 @@ traps:
       "Unsupported client" to anything but Anthropic's connector; use
       `/v1/api/mcp-public`.
     diagnosed: 2026-11-09, registering the cluster's client
+
+  - id: vmagent-uncapped-queue-bricks-its-own-volume
+    applies_to: [victoriametrics, lab, storage]
+    symptom: >-
+      The lab's `vmagent-vm-0` stays in CrashLoopBackOff for months even when
+      `https://ingest.home/api/v1/write` answers 204, panicking on startup with
+      `cannot create file ".../metainfo.json.tmp.1": no space left on device`.
+      Core receives no `cluster=lab` series, and Argo CD marks
+      `victoria-metrics` Degraded.
+    cause: >-
+      `vmagent` defaults `-remoteWrite.maxDiskUsagePerURL` to unlimited (0).
+      When core is unreachable long enough, the persistent queue fills its
+      5 GiB Proxmox ZFS volume to 100.00% (0 bytes free); once full, `vmagent`
+      cannot even write the temporary `metainfo.json` file needed to open and
+      drain the queue, so it never recovers on its own.
+    tell: >-
+      `talosctl mounts` on the worker shows the `persistent-queue-data-vmagent-vm-0`
+      volume at 100.00% used, and the container's previous log ends in
+      `filestream.MustCreate` / `no space left on device`.
+    fix: >-
+      Set `remoteWrite.maxDiskUsagePerURL: 3GiB` in `vmagent.spec.extraArgs` so
+      the queue drops its oldest blocks well short of the 5 GiB volume. To
+      recover an already full volume, scale `sts/vmagent-vm` to 0, delete the
+      PVC (reclaimPolicy Delete) and scale back to 1.
+    diagnosed: 2026-12-19, after 3,116 restarts over 63 days on lab
