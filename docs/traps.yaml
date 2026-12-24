@@ -7,7 +7,7 @@
 # described; git remembers them if that stack is ever started again.
 
 meta:
-  updated: 2026-12-19
+  updated: 2026-12-23
   tags: [traps, gotchas, debugging, kubernetes, talos, cilium, openebs, volsync, networking, media, flux, immich, router, dns, external-dns, argocd, opentelemetry, victoriametrics, lvm, scheduling, renovate, webull, mcp, ibkr, oauth, intel-gpu]
 
 traps:
@@ -1837,3 +1837,22 @@ traps:
       recover an already full volume, scale `sts/vmagent-vm` to 0, delete the
       PVC (reclaimPolicy Delete) and scale back to 1.
     diagnosed: 2026-12-19, after 3,116 restarts over 63 days on lab
+
+  - id: jellyfin-cleans-artwork-under-cache
+    applies_to: [jellyfin, core]
+    symptom: >-
+      Posters disappear after Clean Cache Directory. Scheduled library scans
+      finish successfully but leave the images missing.
+    cause: >-
+      The cache claim is mounted in full at /cache. Its metadata subdirectory
+      is also mounted at /config/metadata, so Jellyfin's daily cache cleanup
+      reaches the original artwork and deletes files older than 30 days.
+    tell: >-
+      Compare device and inode with stat -c '%d:%i' on /cache/metadata and
+      /config/metadata. Look for "not found at" under /config/metadata in
+      the first scan after cleanup and check the oldest remaining file mtime.
+    fix: >-
+      Mount separate sibling directories for cache and metadata so the
+      cleaner cannot reach artwork. Then restore the missing images from
+      a pre-move backup if available or refresh images from providers.
+    diagnosed: 2026-12-23
