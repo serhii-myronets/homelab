@@ -23,7 +23,19 @@ spec:
           resources:
             requests: {cpu: 10m, memory: 32Mi}
             limits: {memory: 64Mi}
-          command: [sh, -c, "mkdir -p /cache/metadata && chown 1000:1000 /config /cache /cache/metadata"]
+          command:
+            - sh
+            - -ec
+            - |
+              cd /cache
+              mkdir -p runtime metadata
+              chown 1000:1000 /config runtime metadata
+              # Preserve the existing cache on the first start after the split.
+              for entry in images imagesbyname omdb fontconfig mesa_shader_cache transcodes CACHEDIR.TAG .jellyfin-cache; do
+                if [ -e "$entry" ] && [ ! -e "runtime/$entry" ]; then
+                  mv "$entry" runtime/
+                fi
+              done
           volumeMounts:
             - {name: data, mountPath: /config}
             - {name: cache, mountPath: /cache}
@@ -55,13 +67,9 @@ spec:
               gpu.intel.com/i915: "1"
           volumeMounts:
             - {name: data, mountPath: /config}
-            - {name: cache, mountPath: /cache}
-            # Posters, backdrops and actors' photographs: 2.5 GiB of the 2.6
-            # VolSync sent to R2 nightly, all of it downloaded again by a scan.
-            # Jellyfin keeps some of these paths in its database as
-            # /config/metadata/..., so the directory stays where it was and
-            # the cache claim is mounted over it rather than the metadata path
-            # changed.
+            # Cache cleanup walks /cache recursively. Keep original artwork
+            # outside that tree at the paths already stored in jellyfin.db.
+            - {name: cache, mountPath: /cache, subPath: runtime}
             - {name: cache, mountPath: /config/metadata, subPath: metadata}
             # The library Radarr and Sonarr build, as hard links to the files
             # qBittorrent is still seeding: the same data under a second,
