@@ -1844,15 +1844,18 @@ traps:
       Posters disappear after Clean Cache Directory. Scheduled library scans
       finish successfully but leave the images missing.
     cause: >-
-      The cache claim is mounted in full at /cache. Its metadata subdirectory
-      is also mounted at /config/metadata, so Jellyfin's daily cache cleanup
-      reaches the original artwork and deletes files older than 30 days.
+      Mounting the whole cache claim at /cache also exposed the metadata
+      subdirectory mounted at /config/metadata. Jellyfin's daily cache
+      cleanup reached original artwork and deleted files older than 30 days.
     tell: >-
-      Compare device and inode with stat -c '%d:%i' on /cache/metadata and
-      /config/metadata. Look for "not found at" under /config/metadata in
-      the first scan after cleanup and check the oldest remaining file mtime.
+      If /cache/metadata exists, compare its device and inode with
+      /config/metadata using stat -c '%d:%i'. Look for "not found at" under
+      /config/metadata in the first scan after cleanup.
     fix: >-
-      Mount separate sibling directories for cache and metadata so the
-      cleaner cannot reach artwork. Then restore the missing images from
-      a pre-move backup if available or refresh images from providers.
+      Keep cache and artwork in sibling subdirectories. Verify that
+      /cache/metadata is absent inside the running Jellyfin container.
+      To recover missing images, POST /Items/{id}/Refresh for each affected
+      library with MetadataRefreshMode=None, ImageRefreshMode=FullRefresh,
+      ReplaceAllImages=false and ReplaceAllMetadata=false. Check Primary
+      image tags afterwards. The request returns before downloads finish.
     diagnosed: 2026-12-23
