@@ -69,7 +69,7 @@ spec:
         # The indexer manager: it holds the tracker definitions and pushes
         # them to the two below, which then store none of their own.
         - name: prowlarr
-          image: ghcr.io/linuxserver/prowlarr:3.1.0.5799-ls173
+          image: ghcr.io/linuxserver/prowlarr:3.2.1.5871-ls174
           env:
             - {name: TZ, value: America/Los_Angeles}
             - {name: PUID, value: "1000"}
@@ -120,7 +120,7 @@ spec:
             - {name: data, mountPath: /config, subPath: sonarr}
             - {name: hdd-a, mountPath: /data}
         - name: radarr
-          image: ghcr.io/linuxserver/radarr:7.0.3.10918-ls331
+          image: ghcr.io/linuxserver/radarr:7.1.2.11103-ls333
           env:
             - {name: TZ, value: America/Los_Angeles}
             - {name: PUID, value: "1000"}
