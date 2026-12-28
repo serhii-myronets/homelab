@@ -13,7 +13,7 @@ set -eu
 ROUTER=root@192.168.8.1
 HERE=$(cd "$(dirname "$0")" && pwd)
 # Infisical project IDs: core's homelab, then the lab's proxmox-lab.
-PROJECTS="0f683ac6-7321-435c-935e-3e68f72f2d60 31407031-ddd9-4d01-aaa4-b9a791c73504"
+PROJECTS="core:0f683ac6-7321-435c-935e-3e68f72f2d60 lab:31407031-ddd9-4d01-aaa4-b9a791c73504"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -22,19 +22,39 @@ put() { on_router "cat > '$2'" < "$1"; }
 same() { [ "$(md5 -q "$1")" = "$(on_router "[ -f '$2' ] && md5sum < '$2'" | cut -d' ' -f1)" ]; }
 secret() {
 	infisical secrets get "$2" --projectId "$1" --env prod --path /system/bind \
-		--plain --silent 2>/dev/null || true
+		--plain --silent 2>/dev/null
 }
 
-# The clusters' keys, from their Infisical projects.
-: > "$TMP/keys.conf"
-for project in $PROJECTS; do
-	name=$(secret "$project" TSIG_KEY)
-	value=$(secret "$project" TSIG_SECRET)
-	[ -n "$name" ] && [ -n "$value" ] || continue
+# Only use the synced copies on explicit request. A failed CLI login can
+# still write terminal controls to stdout, even with --plain --silent.
+case "$*" in
+	""|--from-clusters) ;;
+	*) echo "usage: $0 [--from-clusters]" >&2; exit 2 ;;
+esac
+for pair in $PROJECTS; do
+	name=${pair%%:*}
+	project=${pair#*:}
+	if [ "${1:-}" = --from-clusters ]; then
+		value=$(kubectl --context "$name" -n external-dns get secret bind-tsig \
+			-o go-template='{{.data.TSIG_SECRET | base64decode}}')
+	else
+		actual=$(secret "$project" TSIG_KEY) && [ "$actual" = "$name" ] &&
+			value=$(secret "$project" TSIG_SECRET) || {
+			echo "Cannot read TSIG for $name. Check infisical login." >&2
+			exit 1
+		}
+	fi
+	printf '%s' "$value" | python3 -c '
+import base64, sys
+try:
+    data = base64.b64decode(sys.stdin.buffer.read(), validate=True)
+except ValueError:
+    sys.exit("Invalid TSIG encoding")
+if not data:
+    sys.exit("Empty TSIG secret")
+'
 	printf 'key "%s" {\n\talgorithm hmac-sha256;\n\tsecret "%s";\n};\n' "$name" "$value" >> "$TMP/keys.conf"
-	echo "key $name"
 done
-[ -s "$TMP/keys.conf" ] || { echo "no TSIG key in Infisical" >&2; exit 1; }
 
 # The packages, once: the server, named-checkconf and named-checkzone, and
 # rndc-confgen, which the package's init script runs on every start. The

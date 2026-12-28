@@ -7,7 +7,7 @@
 # described; git remembers them if that stack is ever started again.
 
 meta:
-  updated: 2026-12-23
+  updated: 2026-12-27
   tags: [traps, gotchas, debugging, kubernetes, talos, cilium, openebs, volsync, networking, media, flux, immich, router, dns, external-dns, argocd, opentelemetry, victoriametrics, lvm, scheduling, renovate, webull, mcp, ibkr, oauth, intel-gpu]
 
 traps:
@@ -1143,6 +1143,23 @@ traps:
       put a *.home rewrite back in AdGuard: it would send the lab's names to
       core (decisions/0039).
     diagnosed: 2026-12-08, after the upgrade from 4.11.0 to 4.11.3
+
+  - id: bind-installer-infisical-login
+    applies_to: [router, bind, infisical]
+    symptom: >-
+      Infisical opens browser tabs during BIND recovery and the installer
+      cannot read TSIG. Older installers can leave named reporting bad keys.
+    cause: >-
+      A failed CLI login can emit terminal controls on stdout even with
+      --plain --silent. The old installer ignored the exit code and accepted
+      any nonempty output.
+    tell: >-
+      Check that both clusters report SecretSynced for external-dns/bind-tsig
+      before relying on their copies.
+    fix: >-
+      With current copies in both clusters, run router/bind/install.sh
+      --from-clusters. Otherwise renew the Infisical session first.
+    diagnosed: 2026-12-27, during router recovery
 
   - id: talos-shutdown-leaves-failed-pods
     applies_to: [talos, kubernetes, beelink]
