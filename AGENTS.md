@@ -4,7 +4,7 @@
 |---|---|---|
 | **core** | the cluster where the services and their data live — everything depends on it. Nodes `controlplane` (a Beelink ME Pro, 192.168.8.10) and `worker-1` (the old OpenMediaVault box, .11, tainted) | yes, out of `core/` |
 | **proxmox** | the lab, the owner's production-like cluster for own services and learning, at 192.168.8.30 | no: from [terraform-talos-gitops-cluster](https://github.com/serhii-myronets/terraform-talos-gitops-cluster) |
-| **router** | the boundary with the internet — DNS, DHCP, firewall, WireGuard | only Gatus and its metrics exporter, by the scripts under `router/` ([0036](docs/decisions/0036-gatus-on-the-router.md)); nothing else, and never its settings over ssh |
+| **router** | the boundary with the internet — DNS, DHCP, firewall, WireGuard | only BIND, Gatus and node exporter via `router/` installers. Never change firmware settings over ssh |
 
 Machines are named for their role, not their hardware. Older commits say
 `beelink` for the cluster, `core-talos/` for its directory, and `core` or
@@ -14,6 +14,9 @@ Machines are named for their role, not their hardware. Older commits say
 Flux tree. `docs/` is *descriptive* — what every machine is, why, and what has
 already gone wrong. `archive/` holds setups switched off but kept whole;
 nothing reads it.
+
+When the owner reports a router firmware upgrade (including “оновив прошивку роутера”),
+use [router-post-upgrade](.agents/skills/router-post-upgrade/SKILL.md).
 
 **Read [`docs/index.yaml`](docs/index.yaml) first.** It maps a question to the
 one file that answers it. Before debugging anything that should work, check
